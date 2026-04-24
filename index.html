@@ -41,23 +41,13 @@
         .btn-add { background: var(--primary); color: var(--white); border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; margin-top: 5px; width: 100%; }
         .btn-print { background: var(--secondary); color: var(--white); border: none; padding: 1rem; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 15px; width: 100%; }
 
-        /* سجل المحفوظات */
         .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-        .history-item { 
-            padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
-            cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center;
-        }
+        .history-item { padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
 
         /* منطقة المعاينة */
-        .preview { 
-            flex: 1; padding: 40px 20px; display: flex; justify-content: center; align-items: flex-start; 
-            overflow: auto; background: #94a3b8; 
-        }
+        .preview { flex: 1; padding: 40px 20px; display: flex; justify-content: center; align-items: flex-start; overflow: auto; background: #94a3b8; }
         
-        .agenda-page { 
-            background: white; padding: 1.5cm; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); 
-            position: relative; display: flex; flex-direction: column; flex-shrink: 0;
-        }
+        .agenda-page { background: white; padding: 1.5cm; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); position: relative; display: flex; flex-direction: column; flex-shrink: 0; }
 
         @media (max-width: 768px) {
             .agenda-page { transform: scale(0.4); transform-origin: top center; margin-bottom: -400px; }
@@ -87,11 +77,7 @@
             body { background: white !important; }
             .sidebar { display: none !important; }
             .preview { background: white !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; width: 21cm !important; height: 29.7cm !important; overflow: visible !important; }
-            .agenda-page { 
-                transform: scale(1) !important; margin: 0 auto !important; 
-                box-shadow: none !important; border: 1px dashed #ccc !important;
-                width: 21cm !important; height: 29.7cm !important; 
-            }
+            .agenda-page { transform: scale(1) !important; margin: 0 auto !important; box-shadow: none !important; border: 1px dashed #ccc !important; width: 21cm !important; height: 29.7cm !important; }
             .size-a5 { width: 14.8cm !important; height: 21cm !important; }
         }
     </style>
@@ -162,17 +148,18 @@
         const tableParent = document.getElementById('table-parent');
         const mainTable = document.getElementById('main-table');
 
-        // ضبط التاريخ الافتراضي لليوم
+        const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
         document.getElementById('input-date').valueAsDate = new Date();
         updateDisplayDate();
 
         function updateDisplayDate() {
             const dateVal = document.getElementById('input-date').value;
             if(dateVal) {
-                const dateObj = new Date(dateVal);
-                // تنسيق ميلادي صريح باللغة العربية
-                const options = { day: 'numeric', month: 'long', year: 'numeric' };
-                document.getElementById('display-date').textContent = "التاريخ: " + dateObj.toLocaleDateString('ar-SA', options);
+                const [year, month, day] = dateVal.split('-');
+                // استخدام المصفوفة يدوياً لمنع المتصفح من التحويل للهجري
+                const formattedDate = `${parseInt(day)} ${months[parseInt(month)-1]} ${year}`;
+                document.getElementById('display-date').textContent = "التاريخ: " + formattedDate + " م";
             }
         }
 
@@ -211,19 +198,19 @@
         function saveToHistory() {
             if(!tableBody.innerHTML) return;
             const data = { id: Date.now(), date: document.getElementById('display-date').textContent, content: tableBody.innerHTML, size: document.getElementById('select-size').value, fontSize: mainTable.style.fontSize };
-            let h = JSON.parse(localStorage.getItem('bso_agenda_v9') || '[]');
+            let h = JSON.parse(localStorage.getItem('bso_agenda_v10') || '[]');
             h.unshift(data);
-            localStorage.setItem('bso_agenda_v9', JSON.stringify(h.slice(0,5)));
+            localStorage.setItem('bso_agenda_v10', JSON.stringify(h.slice(0,5)));
             renderHistory();
         }
 
         function renderHistory() {
-            const h = JSON.parse(localStorage.getItem('bso_agenda_v9') || '[]');
+            const h = JSON.parse(localStorage.getItem('bso_agenda_v10') || '[]');
             document.getElementById('history-list').innerHTML = h.map(i => `<div class="history-item" onclick="loadAgenda(${i.id})"><span>${i.date}</span></div>`).join('');
         }
 
         window.loadAgenda = function(id) {
-            const h = JSON.parse(localStorage.getItem('bso_agenda_v9') || '[]');
+            const h = JSON.parse(localStorage.getItem('bso_agenda_v10') || '[]');
             const i = h.find(x => x.id === id);
             if(i) {
                 tableBody.innerHTML = i.content;
