@@ -42,8 +42,7 @@
         .btn-print { background: var(--secondary); color: var(--white); border: none; padding: 1rem; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 15px; width: 100%; }
 
         /* سجل المحفوظات */
-        .history-section { margin-top: 2rem; border-top: 2px solid #f1f5f9; padding-top: 1rem; }
-        .history-list { display: flex; flex-direction: column; gap: 8px; }
+        .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
         .history-item { 
             padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
             cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center;
@@ -128,7 +127,7 @@
 
         <button class="btn-print" onclick="handlePrint()">طباعة وحفظ</button>
 
-        <div class="history-list" id="history-list" style="margin-top: 10px;"></div>
+        <div class="history-list" id="history-list"></div>
     </aside>
 
     <main class="preview">
@@ -136,7 +135,7 @@
             <div class="agenda-header">
                 <div class="agenda-info">
                     <h1>جدول الأعمال</h1>
-                    <p id="display-date">التاريخ: جارٍ التحميل...</p>
+                    <p id="display-date">التاريخ: -- / -- / ----</p>
                 </div>
                 <img src="bso.png" alt="Logo" class="main-logo">
             </div>
@@ -163,6 +162,7 @@
         const tableParent = document.getElementById('table-parent');
         const mainTable = document.getElementById('main-table');
 
+        // ضبط التاريخ الافتراضي لليوم
         document.getElementById('input-date').valueAsDate = new Date();
         updateDisplayDate();
 
@@ -170,19 +170,9 @@
             const dateVal = document.getElementById('input-date').value;
             if(dateVal) {
                 const dateObj = new Date(dateVal);
-                
-                // تنسيق التاريخ الهجري
-                const hijriDate = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-uma-nu-latn', {
-                    day: 'numeric', month: 'long', year: 'numeric'
-                }).format(dateObj);
-
-                // تنسيق التاريخ الميلادي (للتأكيد فقط)
-                const gregDate = dateObj.toLocaleDateString('ar-SA', {
-                    day: 'numeric', month: 'long', year: 'numeric'
-                });
-
-                // العرض النهائي في الورقة: هجري (ميلادي)
-                document.getElementById('display-date').textContent = `التاريخ: ${hijriDate} هـ | المُوافق: ${gregDate} م`;
+                // تنسيق ميلادي صريح باللغة العربية
+                const options = { day: 'numeric', month: 'long', year: 'numeric' };
+                document.getElementById('display-date').textContent = "التاريخ: " + dateObj.toLocaleDateString('ar-SA', options);
             }
         }
 
@@ -221,19 +211,19 @@
         function saveToHistory() {
             if(!tableBody.innerHTML) return;
             const data = { id: Date.now(), date: document.getElementById('display-date').textContent, content: tableBody.innerHTML, size: document.getElementById('select-size').value, fontSize: mainTable.style.fontSize };
-            let h = JSON.parse(localStorage.getItem('bso_agenda_v8') || '[]');
+            let h = JSON.parse(localStorage.getItem('bso_agenda_v9') || '[]');
             h.unshift(data);
-            localStorage.setItem('bso_agenda_v8', JSON.stringify(h.slice(0,5)));
+            localStorage.setItem('bso_agenda_v9', JSON.stringify(h.slice(0,5)));
             renderHistory();
         }
 
         function renderHistory() {
-            const h = JSON.parse(localStorage.getItem('bso_agenda_v8') || '[]');
-            document.getElementById('history-list').innerHTML = h.map(i => `<div class="history-item" onclick="loadAgenda(${i.id})"><span>${i.date.substring(0, 35)}...</span></div>`).join('');
+            const h = JSON.parse(localStorage.getItem('bso_agenda_v9') || '[]');
+            document.getElementById('history-list').innerHTML = h.map(i => `<div class="history-item" onclick="loadAgenda(${i.id})"><span>${i.date}</span></div>`).join('');
         }
 
         window.loadAgenda = function(id) {
-            const h = JSON.parse(localStorage.getItem('bso_agenda_v8') || '[]');
+            const h = JSON.parse(localStorage.getItem('bso_agenda_v9') || '[]');
             const i = h.find(x => x.id === id);
             if(i) {
                 tableBody.innerHTML = i.content;
