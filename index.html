@@ -16,89 +16,83 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Dubai', sans-serif; }
-        body { background-color: var(--bg); display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+        body { background-color: var(--bg); display: flex; flex-direction: column; min-height: 100vh; }
 
-        /* لوحة التحكم - متجاوبة */
+        /* لوحة التحكم - مكيّفة للموبايل والكمبيوتر */
         .sidebar {
-            width: 100%; background: var(--white); padding: 1rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; gap: 0.8rem;
-            z-index: 100;
+            width: 100%; background: var(--white); padding: 1.5rem;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; gap: 1rem;
+            z-index: 10;
         }
 
         @media (min-width: 992px) {
             body { flex-direction: row; }
-            .sidebar { width: 400px; height: 100vh; overflow-y: auto; position: sticky; top: 0; padding: 1.5rem; }
+            .sidebar { width: 380px; height: 100vh; overflow-y: auto; position: sticky; top: 0; }
         }
 
         .sidebar-header { display: flex; align-items: center; gap: 12px; margin-bottom: 0.5rem; }
-        .sidebar-logo { width: 45px; height: auto; }
+        .sidebar-logo { width: 40px; height: auto; }
         .nav-title { color: var(--primary); font-size: 1.3rem; font-weight: 700; border-right: 4px solid var(--primary); padding-right: 10px; }
 
-        .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.8rem; }
         label { font-weight: 600; font-size: 0.9rem; color: var(--secondary); }
-        input, select { 
-            padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 12px; 
-            font-size: 16px; width: 100%; appearance: none; -webkit-appearance: none;
-            background-color: var(--white);
-        }
+        input, select { padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 16px; width: 100%; background: #fff; }
 
-        .btn-add { background: var(--primary); color: var(--white); border: none; padding: 14px; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 1rem; }
-        .btn-print { background: var(--secondary); color: var(--white); border: none; padding: 1rem; border-radius: 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+        .btn-add { background: var(--primary); color: var(--white); border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; margin-top: 5px; width: 100%; }
+        .btn-print { background: var(--secondary); color: var(--white); border: none; padding: 1rem; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 15px; width: 100%; }
 
-        /* سجل المحفوظات المصغر للهاتف */
-        .history-section { margin-top: 1rem; border-top: 2px solid #f1f5f9; padding-top: 1rem; }
-        .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
+        /* سجل المحفوظات */
+        .history-section { margin-top: 2rem; border-top: 2px solid #f1f5f9; padding-top: 1rem; }
+        .history-list { display: flex; flex-direction: column; gap: 8px; }
         .history-item { 
-            padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
-            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+            cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center;
         }
-        .btn-delete { background: #fee2e2; color: var(--danger); border: none; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; }
 
-        /* منطقة المعاينة - تدعم الزووم في الموبايل */
+        /* منطقة المعاينة - تدعم التمرير في الموبايل */
         .preview { 
-            flex: 1; padding: 20px; display: flex; justify-content: center; align-items: flex-start; 
-            overflow: auto; background: #94a3b8; min-height: 500px;
+            flex: 1; padding: 40px 20px; display: flex; justify-content: center; align-items: flex-start; 
+            overflow: auto; background: #94a3b8; 
         }
         
         .agenda-page { 
-            background: white; padding: 1.2cm; box-shadow: 0 10px 20px rgba(0,0,0,0.2); 
+            background: white; padding: 1.5cm; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); 
             position: relative; display: flex; flex-direction: column; flex-shrink: 0;
-            transform-origin: top center;
         }
 
-        /* التحكم في عرض الصفحة في الموبايل */
+        /* تصغير المعاينة فقط في الشاشات الصغيرة لرؤية الصفحة كاملة */
         @media (max-width: 768px) {
-            .agenda-page { transform: scale(0.45); margin-top: -150px; } /* تصغير المعاينة لتناسب شاشة الهاتف */
-            .preview { align-items: flex-start; padding: 0; height: 400px; }
+            .agenda-page { transform: scale(0.4); transform-origin: top center; margin-bottom: -400px; }
+            .preview { padding: 20px 0; }
         }
 
         .size-a4 { width: 21cm; height: 29.7cm; }
         .size-a5 { width: 14.8cm; height: 21cm; }
 
-        .agenda-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--primary); padding-bottom: 0.8rem; margin-bottom: 1rem; }
-        .agenda-info h1 { color: var(--primary); font-size: 1.8rem; }
-        .main-logo { width: 70px; height: auto; }
+        .agenda-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .agenda-info h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 5px; }
+        .main-logo { width: 75px; height: auto; }
 
         .table-container { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
-        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        th { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; text-align: center; font-weight: 700; }
-        td { border: 1px solid #e2e8f0; padding: 10px; text-align: center; line-height: 1.3; word-wrap: break-word; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; table-layout: fixed; }
+        th { background: #f8fafc; color: var(--secondary); border: 1px solid #e2e8f0; padding: 12px; text-align: center; font-weight: 700; }
+        td { border: 1px solid #e2e8f0; padding: 15px; color: #334155; vertical-align: middle; text-align: center; line-height: 1.4; word-wrap: break-word; }
         
-        .time-cell { width: 95px; font-weight: 700; color: var(--primary); }
+        .time-cell { width: 100px; font-weight: 700; color: var(--primary); }
         .topic-cell { text-align: right; } 
         .loc-cell { width: 150px; }
         
-        .footer { margin-top: auto; padding: 0.5cm 0; text-align: center; font-size: 1.1rem; color: var(--secondary); border-top: 1px solid #f1f5f9; font-weight: 700; }
+        .footer { margin-top: auto; padding-top: 1cm; text-align: center; font-size: 1.1rem; color: var(--secondary); border-top: 1px solid #f1f5f9; font-weight: 700; }
 
         @media print {
             @page { size: A4 portrait; margin: 0; }
             body { background: white !important; }
             .sidebar { display: none !important; }
-            .preview { background: white !important; padding: 0 !important; display: block !important; width: 21cm !important; height: 29.7cm !important; overflow: visible !important; }
+            .preview { background: white !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; width: 21cm !important; height: 29.7cm !important; overflow: visible !important; }
             .agenda-page { 
                 transform: scale(1) !important; margin: 0 auto !important; 
                 box-shadow: none !important; border: 1px dashed #ccc !important;
-                width: 21cm !important; height: 29.7cm !important;
+                width: 21cm !important; height: 29.7cm !important; 
             }
             .size-a5 { width: 14.8cm !important; height: 21cm !important; }
         }
@@ -112,33 +106,31 @@
             <div class="nav-title">جدول الأعمال</div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div class="form-group">
-                <label>حجم الصفحة</label>
-                <select id="select-size">
-                    <option value="size-a4">A4</option>
-                    <option value="size-a5">A5</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>التاريخ</label>
-                <input type="date" id="input-date">
-            </div>
+        <div class="form-group">
+            <label>حجم الصفحة</label>
+            <select id="select-size">
+                <option value="size-a4">A4</option>
+                <option value="size-a5">A5</option>
+            </select>
         </div>
 
-        <div class="form-group" style="background: #f8fafc; padding: 12px; border-radius: 15px; border: 1px solid #e2e8f0;">
-            <div style="display: grid; grid-template-columns: 100px 1fr; gap: 8px; margin-bottom: 8px;">
-                <input type="time" id="input-time">
-                <input type="text" id="input-loc" placeholder="المكان">
-            </div>
-            <input type="text" id="input-topic" placeholder="الموضوع" style="margin-bottom: 8px;">
-            <button class="btn-add" onclick="addRow()">+ إضافة للجدول</button>
+        <div class="form-group">
+            <label>اختر التاريخ</label>
+            <input type="date" id="input-date">
         </div>
 
-        <button class="btn-print" onclick="handlePrint()">🖨️ طباعة وحفظ</button>
+        <div class="form-group" style="background: #f8fafc; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0;">
+            <label>إضافة موعد</label>
+            <input type="time" id="input-time" style="margin-bottom: 5px;">
+            <input type="text" id="input-topic" placeholder="الموضوع" style="margin-bottom: 5px;">
+            <input type="text" id="input-loc" placeholder="المكان" style="margin-bottom: 5px;">
+            <button class="btn-add" onclick="addRow()">إضافة</button>
+        </div>
+
+        <button class="btn-print" onclick="handlePrint()">طباعة وحفظ</button>
 
         <div class="history-section">
-            <label style="font-weight: 700; font-size: 0.8rem;">السجل (اضغط للاستعادة)</label>
+            <label style="font-weight: 700;">السجل</label>
             <div class="history-list" id="history-list"></div>
         </div>
     </aside>
@@ -152,6 +144,7 @@
                 </div>
                 <img src="bso.png" alt="Logo" class="main-logo">
             </div>
+
             <div class="table-container" id="table-parent">
                 <table id="main-table">
                     <thead>
@@ -164,6 +157,7 @@
                     <tbody id="table-body"></tbody>
                 </table>
             </div>
+
             <div class="footer">المكتب الاستراتيجي لتطوير منطقة الباحة</div>
         </div>
     </main>
@@ -217,20 +211,20 @@
 
         function saveToHistory() {
             if(!tableBody.innerHTML) return;
-            const data = { id: Date.now(), date: document.getElementById('display-date').textContent, content: tableBody.innerHTML, size: document.getElementById('select-size').value, fontSize: mainTable.style.fontSize, ts: new Date().toLocaleTimeString('ar-SA') };
-            let h = JSON.parse(localStorage.getItem('bso_agenda_h') || '[]');
+            const data = { id: Date.now(), date: document.getElementById('display-date').textContent, content: tableBody.innerHTML, size: document.getElementById('select-size').value, fontSize: mainTable.style.fontSize };
+            let h = JSON.parse(localStorage.getItem('bso_agenda_h_final') || '[]');
             h.unshift(data);
-            localStorage.setItem('bso_agenda_h', JSON.stringify(h.slice(0,10)));
+            localStorage.setItem('bso_agenda_h_final', JSON.stringify(h.slice(0,5)));
             renderHistory();
         }
 
         function renderHistory() {
-            const h = JSON.parse(localStorage.getItem('bso_agenda_h') || '[]');
-            document.getElementById('history-list').innerHTML = h.map(i => `<div class="history-item" onclick="loadAgenda(${i.id})"><span>${i.date} (${i.ts})</span><button class="btn-delete" onclick="deleteAgenda(${i.id}, event)">×</button></div>`).join('');
+            const h = JSON.parse(localStorage.getItem('bso_agenda_h_final') || '[]');
+            document.getElementById('history-list').innerHTML = h.map(i => `<div class="history-item" onclick="loadAgenda(${i.id})"><span>${i.date}</span></div>`).join('');
         }
 
         window.loadAgenda = function(id) {
-            const h = JSON.parse(localStorage.getItem('bso_agenda_h') || '[]');
+            const h = JSON.parse(localStorage.getItem('bso_agenda_h_final') || '[]');
             const i = h.find(x => x.id === id);
             if(i) {
                 tableBody.innerHTML = i.content;
@@ -239,13 +233,6 @@
                 mainTable.style.fontSize = i.fontSize;
                 setTimeout(autoShrinkTable, 50);
             }
-        };
-
-        window.deleteAgenda = function(id, e) {
-            e.stopPropagation();
-            let h = JSON.parse(localStorage.getItem('bso_agenda_h') || '[]');
-            localStorage.setItem('bso_agenda_h', JSON.stringify(h.filter(x => x.id !== id)));
-            renderHistory();
         };
 
         window.onload = renderHistory;
