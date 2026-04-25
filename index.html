@@ -38,11 +38,20 @@
         label { font-weight: 600; font-size: 0.9rem; color: var(--secondary); }
         input, select { padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 16px; width: 100%; background: #fff; }
 
-        .btn-add { background: var(--primary); color: var(--white); border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; margin-top: 5px; width: 100%; }
-        .btn-print { background: var(--secondary); color: var(--white); border: none; padding: 1rem; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 15px; width: 100%; }
+        .btn-add { background: var(--primary); color: var(--white); border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; width: 100%; }
+        .btn-save { background: #10b981; color: var(--white); border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; margin-top: 5px; }
+        .btn-print { background: var(--secondary); color: var(--white); border: none; padding: 1rem; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 5px; width: 100%; }
 
+        /* سجل المحفوظات */
+        .history-section { margin-top: 1.5rem; border-top: 2px solid #f1f5f9; padding-top: 1rem; }
         .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-        .history-item { padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+        .history-item { 
+            padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+            cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center;
+            transition: 0.2s;
+        }
+        .history-item:hover { background: #f1f5f9; }
+        .btn-delete { background: #fee2e2; color: var(--danger); border: none; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; line-height: 1; }
 
         /* منطقة المعاينة */
         .preview { flex: 1; padding: 40px 20px; display: flex; justify-content: center; align-items: flex-start; overflow: auto; background: #94a3b8; }
@@ -64,10 +73,12 @@
         .table-container { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
         table { width: 100%; border-collapse: collapse; margin-top: 1rem; table-layout: fixed; }
         th { background: #f8fafc; color: var(--secondary); border: 1px solid #e2e8f0; padding: 12px; text-align: center; font-weight: 700; }
+        
+        /* تعديل التوسيط */
         td { border: 1px solid #e2e8f0; padding: 15px; color: #334155; vertical-align: middle; text-align: center; line-height: 1.4; word-wrap: break-word; }
+        .topic-cell { text-align: center; font-weight: 500; } 
         
         .time-cell { width: 100px; font-weight: 700; color: var(--primary); }
-        .topic-cell { text-align: right; } 
         .loc-cell { width: 150px; }
         
         .footer { margin-top: auto; padding-top: 1cm; text-align: center; font-size: 1.1rem; color: var(--secondary); border-top: 1px solid #f1f5f9; font-weight: 700; }
@@ -93,8 +104,8 @@
         <div class="form-group">
             <label>حجم الصفحة</label>
             <select id="select-size">
-                <option value="size-a4">A4</option>
-                <option value="size-a5">A5</option>
+                <option value="size-a4">A4 (صفحة كاملة)</option>
+                <option value="size-a5">A5 (نصف صفحة)</option>
             </select>
         </div>
 
@@ -106,14 +117,20 @@
         <div class="form-group" style="background: #f8fafc; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0;">
             <label>إضافة موعد</label>
             <input type="time" id="input-time" style="margin-bottom: 5px;">
-            <input type="text" id="input-topic" placeholder="الموضوع" style="margin-bottom: 5px;">
+            <input type="text" id="input-topic" placeholder="الموضوع (سيظهر في المنتصف)" style="margin-bottom: 5px;">
             <input type="text" id="input-loc" placeholder="المكان" style="margin-bottom: 5px;">
-            <button class="btn-add" onclick="addRow()">إضافة</button>
+            <button class="btn-add" onclick="addRow()">إضافة للجدول</button>
         </div>
 
-        <button class="btn-print" onclick="handlePrint()">طباعة وحفظ</button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button class="btn-save" onclick="saveToHistory()">💾 حفظ النسخة</button>
+            <button class="btn-print" style="margin-top:0; padding:12px;" onclick="handlePrint()">🖨️ طباعة</button>
+        </div>
 
-        <div class="history-list" id="history-list"></div>
+        <div class="history-section">
+            <label style="font-weight: 700;">سجل الجداول المحفوظة</label>
+            <div class="history-list" id="history-list"></div>
+        </div>
     </aside>
 
     <main class="preview">
@@ -157,7 +174,6 @@
             const dateVal = document.getElementById('input-date').value;
             if(dateVal) {
                 const [year, month, day] = dateVal.split('-');
-                // استخدام المصفوفة يدوياً لمنع المتصفح من التحويل للهجري
                 const formattedDate = `${parseInt(day)} ${months[parseInt(month)-1]} ${year}`;
                 document.getElementById('display-date').textContent = "التاريخ: " + formattedDate + " م";
             }
@@ -193,31 +209,55 @@
             autoShrinkTable();
         }
 
-        function handlePrint() { saveToHistory(); window.print(); }
+        function handlePrint() { window.print(); }
 
         function saveToHistory() {
-            if(!tableBody.innerHTML) return;
-            const data = { id: Date.now(), date: document.getElementById('display-date').textContent, content: tableBody.innerHTML, size: document.getElementById('select-size').value, fontSize: mainTable.style.fontSize };
-            let h = JSON.parse(localStorage.getItem('bso_agenda_v10') || '[]');
+            if(!tableBody.innerHTML) { alert('الجدول فارغ!'); return; }
+            const data = { 
+                id: Date.now(), 
+                date: document.getElementById('display-date').textContent, 
+                content: tableBody.innerHTML, 
+                size: document.getElementById('select-size').value, 
+                fontSize: mainTable.style.fontSize,
+                timestamp: new Date().toLocaleTimeString('ar-SA')
+            };
+            let h = JSON.parse(localStorage.getItem('bso_agenda_final_v11') || '[]');
             h.unshift(data);
-            localStorage.setItem('bso_agenda_v10', JSON.stringify(h.slice(0,5)));
+            localStorage.setItem('bso_agenda_final_v11', JSON.stringify(h.slice(0,10)));
             renderHistory();
+            alert('تم حفظ الجدول في السجل بنجاح');
         }
 
         function renderHistory() {
-            const h = JSON.parse(localStorage.getItem('bso_agenda_v10') || '[]');
-            document.getElementById('history-list').innerHTML = h.map(i => `<div class="history-item" onclick="loadAgenda(${i.id})"><span>${i.date}</span></div>`).join('');
+            const h = JSON.parse(localStorage.getItem('bso_agenda_final_v11') || '[]');
+            document.getElementById('history-list').innerHTML = h.map(i => `
+                <div class="history-item" onclick="loadAgenda(${i.id})">
+                    <span>${i.date} (${i.timestamp})</span>
+                    <button class="btn-delete" onclick="deleteAgenda(${i.id}, event)">×</button>
+                </div>
+            `).join('');
         }
 
         window.loadAgenda = function(id) {
-            const h = JSON.parse(localStorage.getItem('bso_agenda_v10') || '[]');
+            const h = JSON.parse(localStorage.getItem('bso_agenda_final_v11') || '[]');
             const i = h.find(x => x.id === id);
             if(i) {
                 tableBody.innerHTML = i.content;
                 document.getElementById('display-date').textContent = i.date;
                 document.getElementById('agenda-box').className = 'agenda-page ' + i.size;
+                document.getElementById('select-size').value = i.size;
                 mainTable.style.fontSize = i.fontSize;
                 setTimeout(autoShrinkTable, 50);
+            }
+        };
+
+        window.deleteAgenda = function(id, e) {
+            e.stopPropagation();
+            if(confirm('هل تريد حذف هذا الجدول من السجل؟')) {
+                let h = JSON.parse(localStorage.getItem('bso_agenda_final_v11') || '[]');
+                h = h.filter(x => x.id !== id);
+                localStorage.setItem('bso_agenda_final_v11', JSON.stringify(h));
+                renderHistory();
             }
         };
 
